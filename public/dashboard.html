@@ -406,6 +406,13 @@
 
     checkUser();
 
+    // Applicants type these values, so they must never be inserted as HTML
+    function escapeHtml(value){
+      const el = document.createElement('div');
+      el.textContent = value ?? '';
+      return el.innerHTML.replace(/"/g, '&quot;');
+    }
+
     // LOAD APPLICATIONS
     async function loadApplications(){
 
@@ -448,19 +455,19 @@
         table.innerHTML += `
           <tr>
 
-            <td>${app.full_name}</td>
+            <td>${escapeHtml(app.full_name)}</td>
 
-            <td>${app.email}</td>
+            <td>${escapeHtml(app.email)}</td>
 
-            <td>${app.phone}</td>
+            <td>${escapeHtml(app.phone)}</td>
 
-            <td>${app.program}</td>
+            <td>${escapeHtml(app.program)}</td>
 
             <td>
               <span class="
-                status-${app.status || 'pending'}
+                status-${escapeHtml(app.status || 'pending')}
               ">
-                ${app.status || 'pending'}
+                ${escapeHtml(app.status || 'pending')}
               </span>
             </td>
 
