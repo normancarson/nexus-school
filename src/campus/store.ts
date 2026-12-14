@@ -26,6 +26,8 @@ interface CampusState {
   travelling: boolean
   /** True during the flight above the campus. */
   aloft: boolean
+  /** True while the student walks the visitor to class. */
+  escorted: boolean
   /** True while a reduced-motion camera cut is hidden behind a fade. */
   cutting: boolean
   panel: Panel | null
@@ -48,6 +50,7 @@ export const useCampus = create<CampusState>((set) => ({
   seated: false,
   travelling: false,
   aloft: false,
+  escorted: false,
   cutting: false,
   panel: null,
   quality: 'medium',

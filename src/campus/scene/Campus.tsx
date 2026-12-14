@@ -16,6 +16,7 @@ import { EntranceDoors, Lobby } from './Lobby'
 import { Pathways } from './Pathways'
 import { RoboticsLab } from './RoboticsLab'
 import { Shell } from './Shell'
+import { StudentRobot } from '../student/Student'
 
 const Effects = lazy(() => import('./Effects'))
 
@@ -36,6 +37,7 @@ export function Campus({ onReady }: { onReady: () => void }) {
       <Zone id="pathways"><Pathways /></Zone>
       <Zone id="classroom"><Classroom onSit={() => nav.sit()} /></Zone>
       <Zone id="admissions"><Admissions /></Zone>
+      <StudentRobot />
       <Floor />
       <View />
       {quality === 'high' && <Suspense fallback={null}><Effects /></Suspense>}
@@ -87,12 +89,13 @@ function View() {
     // Keep the subject in the visible part of the view while a side panel is open
     const { panel, reducedMotion, zone } = useCampus.getState()
     const goal = panel && size.width > 1000 ? Math.min(720, size.width * 0.5) / 2 : 0
-    if (Math.abs(goal - shift.current) > 0.5 || shift.current) {
+    // On a phone held upright the cards cover the lower part, so the view moves up
+    const up = size.width <= 800 && size.height > size.width ? size.height * 0.15 : 0
+    if (Math.abs(goal - shift.current) > 0.5 || shift.current || up) {
       shift.current = reducedMotion ? goal : THREE.MathUtils.damp(shift.current, goal, 5, dt)
-      if (!goal && shift.current < 0.5) {
-        shift.current = 0
-        camera.clearViewOffset()
-      } else camera.setViewOffset(size.width, size.height, shift.current, 0, size.width, size.height)
+      if (!goal && shift.current < 0.5) shift.current = 0
+      if (shift.current || up) camera.setViewOffset(size.width, size.height, shift.current, up, size.width, size.height)
+      else camera.clearViewOffset()
     }
     camera.updateMatrixWorld()
     placeHotspots(camera, size)

@@ -47,6 +47,10 @@ let pose: Pose = guidedPose(0)
 let still: SectionId = 'exterior'
 let walkTo: [number, number] | null = null
 
+/** Gives the camera's next aim while someone leads the visitor, or null when they have arrived. */
+export type Guide = (dt: number) => { x: number; y: number; z: number; look: readonly [number, number, number]; rate: number } | null
+let guide: Guide | null = null
+
 /** A flight above the campus: rise from the entrance court, circle, and come back down. */
 const AERIAL: { at: Vec3; look: Vec3 }[] = [
   { at: [15, 2.6, 41], look: [-3, 6.2, 0] },
@@ -166,6 +170,19 @@ function followTrip(t: Trip, dt: number) {
   }
 }
 
+function followGuide(lead: Guide, dt: number) {
+  const aim = lead(dt)
+  if (!aim) return nav.leaveGuide()
+  const k = 1 - Math.exp(-dt * aim.rate)
+  pose.x += (aim.x - pose.x) * k
+  pose.y += (aim.y - pose.y) * k
+  pose.z += (aim.z - pose.z) * k
+  const [dx, dy, dz] = [aim.look[0] - pose.x, aim.look[1] - pose.y, aim.look[2] - pose.z]
+  const e = 1 - Math.exp(-dt * 4)
+  pose.yaw += turn(pose.yaw, Math.atan2(-dx, -dz)) * e
+  pose.pitch += (Math.atan2(dy, Math.hypot(dx, dz)) - pose.pitch) * e
+}
+
 function explore(dt: number) {
   const ease = 1 - Math.exp(-dt * 9)
   for (const key of ['forward', 'strafe', 'turn'] as const) pace[key] += (held[key] - pace[key]) * ease
@@ -193,6 +210,11 @@ function explore(dt: number) {
   pose.y = damp(pose.y, EYE, 6, dt)
 }
 
+function takeBack(e: Event) {
+  if (e instanceof KeyboardEvent && e.key !== 'Escape') return
+  nav.leaveGuide()
+}
+
 export const nav = {
   start(element: HTMLElement) {
     track = element
@@ -210,6 +232,7 @@ export const nav = {
     const s = state()
     if (flight) followFlight(flight, dt)
     else if (trip) followTrip(trip, dt)
+    else if (guide) followGuide(guide, dt)
     else if (s.mode === 'guided') {
       const goal = scrollNow()
       if (s.reducedMotion) {
@@ -238,7 +261,7 @@ export const nav = {
     live.pitch = pose.pitch + offset.pitch
     const zone = pose.y > 5 ? 'exterior' : zoneAt(live.x, live.z)
     if (zone !== s.zone) s.set({ zone })
-    if (s.mode === 'free' && !trip && !flight) {
+    if ((s.mode === 'free' || guide) && !trip && !flight) {
       const section = s.seated ? 'seat' : SECTION_OF[zone]
       if (section !== s.section) s.set({ section })
     }
@@ -248,13 +271,13 @@ export const nav = {
   /** Turns the view by an amount in radians, within natural limits. */
   look(yaw: number, pitch: number) {
     const s = state()
-    if (trip || flight) return
+    if (trip || flight || guide) return
     if (s.mode === 'free' && !s.seated) {
       pose.yaw += yaw
       pose.pitch = clamp(pose.pitch + pitch, -0.95, 0.95)
       return
     }
-    const [maxYaw, down, up] = s.seated ? [1.25, -0.5, 0.45] : [0.75, -0.35, 0.35]
+    const [maxYaw, down, up] = s.seated ? [1.6, -0.5, 0.45] : [0.75, -0.35, 0.35]
     offset.goalYaw = clamp(offset.goalYaw + yaw, -maxYaw, maxYaw)
     offset.goalPitch = clamp(offset.goalPitch + pitch, down, up)
   },
@@ -270,7 +293,7 @@ export const nav = {
   /** Walks in a straight line to a point on the floor, stopping at walls. */
   walkTo(x: number, z: number) {
     const s = state()
-    if (s.mode !== 'free' || s.seated || trip || flight) return
+    if (s.mode !== 'free' || s.seated || trip || flight || guide) return
     const reach = wallAlong(pose.x, pose.z, x, z)
     const back = reach < 1 ? 0.6 / Math.max(0.6, Math.hypot(x - pose.x, z - pose.z)) : 0
     const k = Math.max(0, reach - back)
@@ -279,11 +302,37 @@ export const nav = {
     else walkTo = goal
   },
 
-  goTo(id: SectionId): void {
+  /** Lets someone lead the visitor. Scrolling, dragging the page or Escape takes control back. */
+  escort(lead: Guide) {
+    if (trip || flight || guide || state().cutting) return
+    pose = { ...pose, yaw: pose.yaw + offset.yaw, pitch: pose.pitch + offset.pitch }
+    resetLook(true)
+    walkTo = null
+    guide = lead
+    lenis?.stop()
+    state().set({ escorted: true, seated: false })
+    addEventListener('wheel', takeBack, { passive: true })
+    addEventListener('touchmove', takeBack, { passive: true })
+    addEventListener('keydown', takeBack)
+  },
+  /** Ends the walk: the visitor stays in the room they have reached. */
+  leaveGuide(then?: SectionId) {
+    if (!guide) return
+    guide = null
+    for (const type of ['wheel', 'touchmove', 'keydown']) removeEventListener(type, takeBack)
+    const zone = zoneAt(pose.x, pose.z)
+    state().set({ escorted: false, section: SECTION_OF[zone] })
+    if (state().mode === 'free') return
+    lenis?.start()
+    if (!then) nav.goTo(SECTION_OF[zone], true)
+  },
+
+  goTo(id: SectionId, direct = false): void {
+    if (guide) nav.leaveGuide(id)
     const s = state()
     if (trip || flight || s.cutting) return
     if (s.mode === 'guided') {
-      const near = Math.abs(SECTIONS.indexOf(id) - SECTIONS.indexOf(s.section)) === 1
+      const near = !direct && Math.abs(SECTIONS.indexOf(id) - SECTIONS.indexOf(s.section)) === 1 && Math.abs(live.scroll - scrollOf(s.section)) < 1.5
       if (near && !s.reducedMotion) return setScroll(scrollOf(id), true)
       if (s.reducedMotion) return setScroll(scrollOf(id))
       s.set({ seated: false })
@@ -335,6 +384,7 @@ export const nav = {
 
   setMode(mode: Mode) {
     const s = state()
+    if (guide) nav.leaveGuide(mode === s.mode ? undefined : s.section)
     if (mode === s.mode || trip || flight || s.cutting) return
     if (mode === 'free') {
       lenis?.stop()

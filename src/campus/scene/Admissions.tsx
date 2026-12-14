@@ -88,7 +88,7 @@ function scholarshipKiosk() {
     ctx.font = `500 62px ${DISPLAY}`
     ctx.fillStyle = INK.text
     wrap(ctx, 'Scholarships and support', 46, 120, w - 92, 70)
-    ;['Merit scholarships', 'Need-based support', 'Community awards', 'Monthly payment plans'].forEach((t, i) => {
+    ;['Merit scholarships', 'Help for financial need', 'Community awards', 'Monthly payment plans'].forEach((t, i) => {
       ctx.fillStyle = INK.gold
       ctx.fillRect(46, 344 + i * 92, 8, 34)
       label(ctx, t, 76, 372 + i * 92, 35)

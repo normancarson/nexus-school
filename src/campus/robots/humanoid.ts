@@ -2,9 +2,9 @@ import * as THREE from 'three'
 import { Batch } from '../world/batch'
 import { screenMaterial, plane } from '../world/screens'
 
-type Lathe = [radius: number, height: number][]
-const lathe = (profile: Lathe, segments = 40) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments)
-const capsule = (radius: number, length: number) => new THREE.CapsuleGeometry(radius, length, 8, 20)
+export type Lathe = [radius: number, height: number][]
+export const lathe = (profile: Lathe, segments = 40) => new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments)
+export const capsule = (radius: number, length: number) => new THREE.CapsuleGeometry(radius, length, 8, 20)
 
 interface Arm { shoulder: THREE.Group; elbow: THREE.Group; wrist: THREE.Group }
 interface Leg { hip: THREE.Group; knee: THREE.Group }
@@ -18,7 +18,7 @@ export interface Humanoid {
   legs: Leg[]
 }
 
-const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part?: Batch) => {
+export const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part?: Batch) => {
   const g = new THREE.Group()
   g.position.set(x, y, z)
   if (part) g.add(part.build())

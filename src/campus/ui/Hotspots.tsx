@@ -14,7 +14,7 @@ interface Candidate { i: number; el: HTMLButtonElement; x: number; y: number; fa
  */
 export function Hotspots() {
   const zone = useCampus((s) => s.zone)
-  const hidden = useCampus((s) => s.seated || s.travelling || !s.ready)
+  const hidden = useCampus((s) => s.seated || s.travelling || s.escorted || !s.ready)
   return (
     <div className="hotspots" hidden={hidden}>
       {HOTSPOTS.map((spot, i) => spot.zone === zone && <Spot key={i} index={i} />)}

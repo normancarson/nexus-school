@@ -71,10 +71,11 @@ export function Section() {
   const mode = useCampus((s) => s.mode)
   const seated = useCampus((s) => s.seated)
   const travelling = useCampus((s) => s.travelling)
+  const escorted = useCampus((s) => s.escorted)
   const info = SECTION_INFO[id]
   const index = SECTIONS.indexOf(id)
   return (
-    <section id="campus-section" className="campus-section" tabIndex={-1} aria-label="Where you are" data-travelling={travelling || undefined}>
+    <section id="campus-section" className="campus-section" tabIndex={-1} aria-label="Where you are" inert={escorted} data-travelling={travelling || escorted || undefined}>
       <div key={id} className="campus-copy" aria-live="polite">
         <p className="place">{info.nav}</p>
         {id === 'exterior' ? <h1>{info.title}</h1> : <h2>{info.title}</h2>}

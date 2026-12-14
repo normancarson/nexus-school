@@ -28,6 +28,7 @@ Vercel builds the site with the settings in `vercel.json`.
 | `partials/` | Shared header and footer |
 | `src/home.ts` | Chooses between the campus and Classic View |
 | `src/campus/scene/`, `robots/` | The 3D rooms and robots |
+| `src/campus/student/` | The student robot: its body, walk, routes, lines and voice |
 | `src/campus/world/` | Floor plan, tour route, movement, materials and textures |
 | `src/campus/ui/` | Navigation, map, panels and live demos |
 | `src/campus/content.ts` | Short labels, hotspots and directions used inside the campus |
@@ -45,6 +46,14 @@ The campus is an architectural interpretation of NIIT, not a replica of a real b
 - `INSTAGRAM_USER_ID`: only needed with a Facebook Login or system-user token
 
 The token stays on the server and responses are cached for 15 minutes. Without a token, the site links to the Instagram profile instead. Never commit a token; see `.env.example`.
+
+## Student robot
+
+The robot greets visitors, walks them to class and sits down next to the visitor's chair. Captions always show; the voice plays only after a visitor selects "Hear me".
+
+Its lines are in `src/campus/student/lines.json`. After changing one, record it again with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (open model, Apache 2.0), which also updates the caption timing:
+
+    python build/voice/make_voice.py <folder with the model files>
 
 ## Forms
 

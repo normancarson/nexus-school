@@ -186,7 +186,7 @@ export function HashDemo() {
 const FIELDS = [
   ['role', 'Act as', 'a patient statistics tutor'],
   ['task', 'Task', 'explain the difference between correlation and causation'],
-  ['context', 'Context', 'I am a first-year student and English is my second language'],
+  ['context', 'Context', 'I am in my first year and English is my second language'],
   ['format', 'Answer format', 'three short paragraphs, then one practice question'],
 ] as const
 
