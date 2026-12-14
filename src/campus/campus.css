@@ -54,6 +54,24 @@ html:not(.campus-ready) #campus > :not(.campus-track, .campus-stage) { visibilit
 .campus-steps button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
 .campus-steps button:disabled { color: #7c86a0; cursor: default; }
 
+/* Student guide: captions and controls */
+.campus-dock { position: fixed; left: clamp(14px, 2.6vw, 38px); bottom: clamp(14px, 3vh, 34px); z-index: 10; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: min(390px, calc(100vw - 28px)); pointer-events: none; }
+.campus-dock > * { pointer-events: auto; }
+.campus-dock .campus-section { position: static; width: 100%; }
+.campus-dock .campus-section[inert] { display: none; }
+.companion { width: 100%; padding: 8px 18px 12px; background: rgb(10 16 32 / 0.92); color: #fff; border-radius: 10px; }
+.companion-head { display: flex; align-items: center; gap: 4px; }
+.companion-head p { margin: 0 auto 0 6px; white-space: nowrap; color: var(--gold-bright); font-size: 0.93rem; font-weight: 600; }
+.companion-head button, .companion .dismiss { min-height: 44px; padding: 0 7px; white-space: nowrap; border: 0; background: none; color: #dfe5f1; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.companion-head button:hover, .companion .dismiss:hover { color: var(--gold-bright); }
+.companion-head [aria-pressed='true'] { color: var(--gold-bright); }
+.companion .face { flex: none; }
+.companion .caption { margin: 6px 0 14px; min-height: 3em; font: 400 1.16rem/1.45 var(--display); text-wrap: balance; animation: campus-in 0.3s ease-out; }
+.campus-actions .dismiss { margin-left: auto; border: 0; }
+.companion-small { width: auto; padding: 0; border-radius: 28px; }
+.companion-small button { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 5px 18px 5px 9px; border: 0; border-radius: 28px; background: none; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.companion-small button:hover { color: var(--gold-bright); }
+
 /* Map and movement */
 .campus-controls { position: fixed; right: clamp(14px, 2.6vw, 38px); bottom: clamp(14px, 3vh, 34px); z-index: 10; width: 218px; padding: 10px; background: rgb(10 16 32 / 0.9); color: #cdd6e8; border-radius: 10px; transition: opacity 0.4s; }
 .minimap { display: block; width: 100%; height: auto; }
@@ -141,6 +159,11 @@ html:not(.campus-ready) #campus > :not(.campus-track, .campus-stage) { visibilit
   .campus-links:not(.campus-links-end) { display: none; }
 }
 @media (max-width: 800px) {
+  .campus-dock { left: 8px; right: 8px; bottom: 8px; width: auto; }
+  .companion { padding: 4px 14px 10px; }
+  .companion-head { gap: 0; margin-right: -8px; }
+  .companion-head button { padding-inline: 6px; font-size: 0.88rem; }
+  .companion .caption { margin: 2px 0 8px; min-height: 2.9em; font-size: 1.05rem; }
   .campus-bar { gap: 8px; min-height: 64px; padding-block: 8px; }
   .campus-bar .brand small { display: none; }
   .campus-links :is(button, a) { padding: 0 10px; font-size: 0.9rem; }
@@ -163,4 +186,13 @@ html:not(.campus-ready) #campus > :not(.campus-track, .campus-stage) { visibilit
 @media (max-height: 560px) and (min-width: 600px) {
   .campus-section p:not(.place) { display: none; }
   .minimap { display: none; }
+  .companion .caption { min-height: 0; font-size: 1.05rem; }
+}
+/* While the guide talks on a small screen, its words take the place of the description */
+@media (max-height: 820px) {
+  .companion:not(.companion-small) + .campus-section .campus-copy > p:not(.place) { display: none; }
+}
+@media (max-width: 800px), (max-height: 700px) {
+  .companion:not(.companion-small) + .campus-section :is(.campus-copy > :not(.campus-actions), .campus-actions > :not(.solid)) { display: none; }
+  .companion:not(.companion-small) + .campus-section { padding-block: 10px 4px; }
 }

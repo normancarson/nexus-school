@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import './campus.css'
 import { useCampus, live, type Quality } from './store'
+import { useTalk } from './student/talk'
 import { App } from './ui/App'
 import { prepareMaterials } from './world/materials'
 import { nav } from './world/navigator'
@@ -67,5 +68,5 @@ export async function startCampus(fail: (reason?: unknown) => void) {
   )
   progress(88, 'Turning on the lights')
   // Lets scripted recordings and browser tests read and steer the campus
-  Object.assign(window, { niitCampus: { nav, live, store: useCampus } })
+  Object.assign(window, { niitCampus: { nav, live, store: useCampus, talk: useTalk } })
 }

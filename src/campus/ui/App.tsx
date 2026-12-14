@@ -6,6 +6,7 @@ import { useCampus } from '../store'
 import { nav } from '../world/navigator'
 import { TOUR_LENGTH } from '../world/tour'
 import { useControls } from './controls'
+import { Companion } from './Companion'
 import { Controls, Header, Section } from './Chrome'
 import { Hotspots } from './Hotspots'
 import { Panel } from './Panel'
@@ -20,7 +21,7 @@ export function App({ onReady, onFail }: { onReady: () => void; onFail: () => vo
   useControls(stage)
   return (
     <>
-      <a className="skip-link" href="#campus-section">Skip to this area’s information</a>
+      <a className="skip-link" href="#campus-section">Skip to this area's information</a>
       <div ref={track} className="campus-track" style={{ height: `${(TOUR_LENGTH * 0.9 + 1) * 100}vh` }} />
       <div ref={stage} className="campus-stage" data-mode={mode}>
         <Canvas
@@ -38,7 +39,10 @@ export function App({ onReady, onFail }: { onReady: () => void; onFail: () => vo
       <div className="campus-fade" data-on={cutting || undefined} />
       <Header />
       <Hotspots />
-      <Section />
+      <div className="campus-dock">
+        <Companion />
+        <Section />
+      </div>
       <Controls />
       <Panel />
     </>

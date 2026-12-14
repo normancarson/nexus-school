@@ -6,6 +6,7 @@ import { useCampus } from '../store'
 import { Batch, instances, repeat, type Placement } from '../world/batch'
 import { backdrop, DISPLAY, drawEmblem, INK, label, plane, screenMaterial, sign, wrap } from '../world/screens'
 import { SEAT_EYE } from '../world/tour'
+import { CHAIR } from '../student/route'
 
 const COLUMNS = [16.6, 19.8, 23, 26.2, 29.4]
 const ROWS = [-34.4, -31.9, -29.4, -27]
@@ -38,6 +39,9 @@ function chair(b: Batch, shell: 'fabric' | 'fabricBlue') {
   return b
 }
 
+/** The chair the student robot pulls out and sits on. */
+export const studentChair = () => chair(new Batch(), 'fabricBlue').build()
+
 function buildClassroom() {
   const desk = new Batch()
   desk.soft('wood', [1.5, 0.035, 0.62], [0, 0.72, 0], 0.012)
@@ -47,7 +51,7 @@ function buildClassroom() {
   desk.soft('white', [0.15, 0.012, 0.21], [0.42, 0.757, 0.02], 0.003).soft('clay', [0.012, 0.012, 0.15], [0.53, 0.757, 0.02], 0.004)
   desk.ground(1.9, 1.1, [0, 0, 0])
   const places: Placement[] = ROWS.flatMap((z) => COLUMNS.map((x): Placement => ({ at: [x, 0, z] })))
-  const seats = places.map((p): Placement => ({ at: [p.at[0], 0, p.at[2] + 0.8] })).filter((p) => !(p.at[0] === SEAT[0] && Math.abs(p.at[2] - SEAT[1]) < 0.1))
+  const seats = places.map((p): Placement => ({ at: [p.at[0], 0, p.at[2] + 0.8] })).filter((p) => !((p.at[0] === SEAT[0] || p.at[0] === CHAIR.x) && Math.abs(p.at[2] - SEAT[1]) < 0.1))
 
   const b = new Batch()
   // Teaching wall
